@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nghịch Thiên Tu Tiên — Hệ thống giao diện</title>
+<style>
+:root{--gold:#e5c987;--gold2:#a77a35;--ink:#090e18;--panel:#101a29;--muted:#bac4d2;--red:#db5965;--blue:#55a9e5}
+*{box-sizing:border-box}body{margin:0;background:#070b12;color:#f5f0e6;font:14px/1.4 system-ui,-apple-system,Segoe UI,sans-serif}
+.game{max-width:520px;min-height:100svh;margin:auto;background:linear-gradient(#0c1421,#080d16);position:relative;overflow:hidden;padding-bottom:env(safe-area-inset-bottom)}
+.top{height:54px;padding:9px 15px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#101a2a,#1c2636,#101a2a);border-bottom:1px solid #927441;color:var(--gold)}
+.brand{font: bold 18px Georgia,serif;letter-spacing:1px}.realm{font-size:11px;color:#d7c59b;border:1px solid #78623b;padding:4px 8px;border-radius:20px}
+.scene{height:min(68svh,590px);min-height:440px;position:relative;background:radial-gradient(ellipse at 50% 35%,#087da555,transparent 48%),linear-gradient(180deg,#092d50,#06152b 70%,#041025);background-size:cover;background-position:center;overflow:hidden}
+.scene:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#07101b26,transparent 45%,#07101b20);pointer-events:none}
+.scene-head{position:absolute;z-index:2;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start}
+.tag{background:#08111dcc;border:1px solid #a17c43;border-radius:7px;padding:6px 9px;color:#f1d99e;font-size:11px;backdrop-filter:blur(6px)}
+.enemy-card{position:absolute;z-index:2;right:12px;top:57px;width:47%;text-align:right;text-shadow:0 2px 5px #000}
+.enemy-name{font: bold 21px Georgia,serif;color:#ffe0c2}.enemy-sub{font-size:11px;color:#e9c5b8}
+.bar{height:9px;border:1px solid #c0a36c;background:#090b10;border-radius:10px;overflow:hidden;margin-top:5px}.fill{height:100%;transition:width .25s}.red{background:linear-gradient(90deg,#8b2435,#fa7c79)}.blue{background:linear-gradient(90deg,#174c87,#74c9fa)}.goldfill{background:linear-gradient(90deg,#8a6427,#f3d27f)}
+.player-card{position:absolute;z-index:2;left:12px;bottom:14px;width:53%;background:linear-gradient(90deg,#091321eF,#101a2acc);border:1px solid #8a7046;border-radius:10px;padding:10px;box-shadow:0 6px 20px #0008;backdrop-filter:blur(5px)}
+.player-title{display:flex;justify-content:space-between;gap:6px;align-items:center;font-weight:700;color:#f0d99e}.small{font-size:11px;color:#c2cbd7}.statline{display:flex;justify-content:space-between;font-size:11px;margin-top:6px;color:#e7e9ed}
+.battle-title{padding:12px 15px 5px;display:flex;justify-content:space-between;align-items:center}.battle-title strong{font:20px Georgia,serif;color:var(--gold)}.turn{font-size:11px;color:#b7c3d2}
+.actions{padding:8px 12px 10px;display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.action{min-height:66px;border:1px solid #80643a;border-radius:10px;background:linear-gradient(145deg,#253247,#101927 75%);color:#f8edcf;text-align:left;padding:9px 10px;display:flex;align-items:center;gap:9px;box-shadow:inset 0 1px #ffffff14,0 4px 10px #0005;cursor:pointer}
+.action:active{transform:scale(.98)}.action:disabled{opacity:.42;filter:grayscale(.7)}
+.ico{width:35px;height:35px;flex:0 0 35px;border-radius:9px;display:grid;place-items:center;font-size:20px;background:radial-gradient(circle,#6a5130,#1b2534);border:1px solid #a78a55}
+.action b{display:block;font-size:13px}.action small{display:block;color:#b7c1ce;font-size:10px;margin-top:2px}
+.logbox{margin:0 12px 12px;border:1px solid #344254;border-radius:10px;background:#0b121d;padding:9px 11px}.loghead{font:14px Georgia,serif;color:var(--gold);margin-bottom:5px}.log{height:58px;overflow:auto;font-size:11px;color:#cbd4df}.log p{margin:0 0 4px}.good{color:#8ee0ae}.bad{color:#ff9696}.loot{color:#f2d17e}
+.footer{display:flex;gap:8px;padding:0 12px 14px}.footer button{flex:1;background:#172335;border:1px solid #52627a;border-radius:8px;color:#d9e4f1;padding:9px;font-size:12px}.footer button:disabled{opacity:.35}
+.overlay{position:absolute;inset:54px 0 0;z-index:5;background:#050912c9;display:none;align-items:center;justify-content:center;padding:25px;text-align:center;backdrop-filter:blur(4px)}.modal{max-width:330px;background:linear-gradient(145deg,#1b2a3d,#0c1421);border:1px solid #b18a4d;border-radius:14px;padding:22px;box-shadow:0 12px 50px #000}.modal h2{font:26px Georgia,serif;color:var(--gold);margin:0 0 8px}.modal button{margin-top:15px;background:#74552b;border:1px solid #e4c27e;color:#fff2cf;border-radius:8px;padding:10px 20px}
+@media(min-width:600px){.game{margin:18px auto;border:1px solid #5d4b31;border-radius:18px;min-height:calc(100svh - 36px)}.scene{height:560px;border-radius:0}}
+
+/* CYAN HOLOGRAPHIC SYSTEM THEME — inspired by the user's reference */
+:root{--gold:#a8f4ff;--gold2:#20bce9;--ink:#06132c;--panel:#082b4b;--muted:#b8eaff;--red:#f26d8b;--blue:#39d9ff}
+body{background:radial-gradient(ellipse at 50% 0%,#123c72 0%,#07152e 48%,#020817 100%);color:#e4fbff}
+.game{background:radial-gradient(circle at 78% 10%,#1b4a7b55 0 1px,transparent 2px),radial-gradient(circle at 20% 18%,#b7f7ff66 0 1px,transparent 2px),radial-gradient(ellipse at 50% 0%,#163e70 0%,#07152d 45%,#030b1d 100%);background-size:53px 61px,79px 83px,auto;padding-bottom:82px}
+.top{background:linear-gradient(90deg,#062a50eF,#0875a7d9,#062a50eF);border-bottom:1px solid #42eaff;box-shadow:0 0 18px #00cfff55;color:#d8fbff}
+.brand{font:800 17px system-ui;letter-spacing:1.2px;text-shadow:0 0 12px #28dfff}
+.realm{color:#dffaff;border:1px solid #53eaff;background:#007ba955;border-radius:4px;box-shadow:inset 0 0 10px #20dfff44,0 0 8px #20dfff44}
+
+.scene:after{content:"";position:absolute;inset:8px;border:1px solid #3deaff99;clip-path:polygon(0 5%,5% 5%,5% 0,95% 0,95% 5%,100% 5%,100% 95%,95% 95%,95% 100%,5% 100%,5% 95%,0 95%);box-shadow:inset 0 0 30px #00cfff33;pointer-events:none}
+.scene-head .tag,.enemy-card,.player-card,.logbox,.action{border-color:#29dfff!important;box-shadow:0 0 12px #00cfff33,inset 0 0 15px #00a9ff18!important}
+.scene-head .tag{background:#005b8cbb;color:#c9faff}
+.enemy-card{background:linear-gradient(135deg,#042b4beF,#06172deF)!important;border-radius:4px!important}
+.enemy-name,.battle-title strong,.loghead{color:#a8f6ff!important;text-shadow:0 0 9px #00cfff}
+.player-card{background:linear-gradient(135deg,#042f52f2,#06152deF)!important;border:1px solid #40eaff!important;border-radius:4px!important}
+.action{background:linear-gradient(145deg,#07517a,#06223f 78%)!important;color:#e4fbff!important;border-radius:4px!important}
+.ico{background:radial-gradient(circle,#087ca3,#052440)!important;border-color:#42eaff!important}
+.footer button{background:linear-gradient(#07547b,#06223f)!important;border-color:#32dfff!important;color:#e2fbff!important;border-radius:4px!important}
+.bar{background:#041329;border:1px solid #1e668b}.red{background:linear-gradient(90deg,#b12b61,#ff8ab1)}.blue{background:linear-gradient(90deg,#0875bd,#4ceaff)}.goldfill{background:linear-gradient(90deg,#0878a8,#b0faff)}
+.bottom-nav{position:fixed;z-index:8;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);height:70px;padding:6px 5px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:linear-gradient(180deg,#062b4cf2,#03152cf8);border-top:1px solid #40eaff;box-shadow:0 -5px 22px #00bfff33}
+.navbtn{border:1px solid transparent;background:transparent;color:#8ac9e3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:4px;padding:3px;cursor:pointer}.navbtn span{font-size:22px;line-height:1.1;text-shadow:0 0 8px #18dfff}.navbtn small{font-size:10px;white-space:nowrap}.navbtn.selected{color:#e3fcff;background:linear-gradient(#0877a888,#043457aa);border:1px solid #43eaff;box-shadow:inset 0 0 15px #00cfff44,0 0 9px #00cfff55}
+.page{display:none}.page.active{display:block}.subpage{min-height:calc(100svh - 124px);padding:18px 14px 95px;background:radial-gradient(ellipse at 50% 10%,#0874a833,transparent 55%)}
+.holo-title{font-weight:900;letter-spacing:3px;text-align:center;color:#b7f7ff;font-size:19px;padding:14px 8px;margin-bottom:16px;border:1px solid #34dfff;background:linear-gradient(90deg,#04517b55,#08b6e933,#04517b55);box-shadow:0 0 18px #00cfff44,inset 0 0 20px #00cfff22;clip-path:polygon(0 0,92% 0,100% 28%,100% 100%,8% 100%,0 75%)}
+.holo-card{position:relative;margin:12px 0;padding:16px;border:1px solid #29dfff;background:linear-gradient(135deg,#07517a99,#041c39eF);box-shadow:0 0 18px #00cfff33,inset 0 0 22px #00cfff17;clip-path:polygon(0 8px,8px 0,calc(100% - 22px) 0,100% 22px,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%)}
+.holo-card h2,.holo-card h3,.sect-hero h2,.character-panel h2{color:#c9faff;margin:5px 0 8px;text-shadow:0 0 10px #00cfff}.holo-card p,.muted-cyan{color:#b4eaff}.cyan{color:#64eaff;text-shadow:0 0 8px #00cfff}.orb,.character-orb{margin:8px auto;width:105px;height:105px;border:2px solid #56efff;border-radius:50%;display:grid;place-items:center;font-size:48px;color:#b6fbff;background:radial-gradient(circle,#2beaff88,#0870a533 58%,transparent 60%);box-shadow:0 0 18px #00dfff,inset 0 0 20px #00dfff66}
+.holo-btn{border:1px solid #62f1ff;background:linear-gradient(#0b8eb8,#07507e);color:#e7fdff;padding:10px 16px;border-radius:3px;box-shadow:0 0 10px #00cfff55;font-weight:800}.skillrow{display:flex;justify-content:space-between;align-items:center;padding:11px 2px;border-bottom:1px solid #2ab9d955;color:#d8f8ff}.skillrow b{color:#8af3ff}.sect-hero,.character-panel{text-align:center;padding:18px 10px 22px;background:radial-gradient(ellipse,#0875a755,transparent 70%);border-bottom:1px solid #2ddfff66}.sect-mark{margin:auto;width:88px;height:88px;border:2px solid #5cefff;border-radius:50%;display:grid;place-items:center;font:48px Georgia;color:#bffaff;box-shadow:0 0 22px #00dfff}.resource-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.resource{display:flex;flex-direction:column;align-items:center;padding:17px 8px;border:1px solid #2bdcff;background:linear-gradient(140deg,#07517a99,#041a35);box-shadow:inset 0 0 15px #00cfff22}.resource span{font-size:26px;color:#8ef5ff}.resource b{font-size:22px;color:#e1fbff}.resource small{color:#a9d9eb}.smallbtn{padding:6px 10px;font-size:11px}
+@media(min-width:600px){.bottom-nav{bottom:18px;border-radius:0 0 16px 16px}.game{padding-bottom:90px}}
+
+/* BLUE SHIFT — deeper electric/royal blue, less cyan */
+:root{--gold:#a9c9ff;--gold2:#397de8;--muted:#b8d4ff;--blue:#4d91ff}
+body{background:radial-gradient(ellipse at 50% 0%,#174b9a 0%,#081b43 50%,#020817 100%);color:#eaf2ff}
+.game{background:radial-gradient(circle at 78% 10%,#3267b855 0 1px,transparent 2px),radial-gradient(circle at 20% 18%,#b9d5ff66 0 1px,transparent 2px),radial-gradient(ellipse at 50% 0%,#204d91 0%,#091d46 48%,#030b1d 100%)}
+.top{background:linear-gradient(90deg,#08285feF,#145db8e8,#08285feF);border-bottom-color:#438cff;box-shadow:0 0 18px #287bff66;color:#dceaff}
+.brand{text-shadow:0 0 12px #438cff}.realm{color:#e4efff;border-color:#5b9cff;background:#1554a955;box-shadow:inset 0 0 10px #438cff44,0 0 8px #438cff44}
+.scene{background:radial-gradient(ellipse at 50% 35%,#145eb555,transparent 48%),linear-gradient(180deg,#123d78,#091d46 70%,#041025)}
+.scene:after{border-color:#5599ff99;box-shadow:inset 0 0 30px #246bff33}
+.scene-head .tag,.enemy-card,.player-card,.logbox,.action{border-color:#4d91ff!important;box-shadow:0 0 12px #286fff33,inset 0 0 15px #246bff18!important}
+.scene-head .tag{background:#124b91bb;color:#e0edff}
+.enemy-card{background:linear-gradient(135deg,#10396beF,#081b43eF)!important}
+.enemy-name,.battle-title strong,.loghead{color:#b9d4ff!important;text-shadow:0 0 9px #438cff}
+.player-card{background:linear-gradient(135deg,#10396bf2,#091d46eF)!important;border-color:#579bff!important}
+.action{background:linear-gradient(145deg,#15549a,#092650 78%)!important;color:#edf4ff!important}
+.ico{background:radial-gradient(circle,#2367b8,#092650)!important;border-color:#579bff!important}
+.footer button{background:linear-gradient(#15549a,#092650)!important;border-color:#579bff!important;color:#edf4ff!important}
+.bar{background:#041329;border-color:#285a9d}.blue{background:linear-gradient(90deg,#1457c5,#72b2ff)}.goldfill{background:linear-gradient(90deg,#2868c7,#a9ceff)}
+.bottom-nav{background:linear-gradient(180deg,#0b3472f2,#041735f8);border-top-color:#579bff;box-shadow:0 -5px 22px #286fff44}
+.navbtn{color:#9bbdf2}.navbtn span{text-shadow:0 0 8px #438cff}.navbtn.selected{color:#edf4ff;background:linear-gradient(#1b60b988,#0b3472aa);border-color:#6aa7ff;box-shadow:inset 0 0 15px #286fff44,0 0 9px #286fff55}
+.subpage{background:radial-gradient(ellipse at 50% 10%,#145eb544,transparent 55%)}
+.holo-title{color:#d1e2ff;border-color:#579bff;background:linear-gradient(90deg,#124b9155,#246bdf33,#124b9155);box-shadow:0 0 18px #286fff44,inset 0 0 20px #286fff22}
+.holo-card{border-color:#4d91ff;background:linear-gradient(135deg,#124b91aa,#071b3deF);box-shadow:0 0 18px #286fff33,inset 0 0 22px #286fff17}
+.holo-card h2,.holo-card h3,.sect-hero h2,.character-panel h2{color:#d1e2ff;text-shadow:0 0 10px #438cff}.holo-card p,.muted-cyan{color:#b9d4ff}.cyan{color:#8dbaff;text-shadow:0 0 8px #438cff}
+.orb,.character-orb{border-color:#78adff;color:#d5e6ff;background:radial-gradient(circle,#438cff88,#164b9a33 58%,transparent 60%);box-shadow:0 0 18px #438cff,inset 0 0 20px #438cff66}
+.holo-btn{border-color:#8bb8ff;background:linear-gradient(#2874d0,#124b91);color:#f0f6ff;box-shadow:0 0 10px #438cff55}
+.skillrow{border-bottom-color:#438cff55;color:#e0ecff}.skillrow b{color:#a9ccff}
+.sect-hero,.character-panel{background:radial-gradient(ellipse,#1558a755,transparent 70%);border-bottom-color:#438cff66}.sect-mark{border-color:#78adff;color:#d5e6ff}
+
+
+/* SYSTEM NAVIGATION — holographic panel inspired by the supplied reference */
+.game{padding-bottom:300px}
+.page.subpage{padding-bottom:310px}
+.system-nav{position:fixed;z-index:20;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(520px,calc(100% - 18px));min-height:226px;display:grid;grid-template-columns:38% 62%;gap:5px;padding:18px 13px 15px 17px;overflow:hidden;background:linear-gradient(135deg,#073d80f2,#061d4af5 58%,#07366ceF);border:2px solid #4d9cff;clip-path:polygon(0 8%,4% 8%,4% 2%,34% 2%,39% 0,77% 0,82% 5%,100% 5%,100% 92%,95% 92%,92% 100%,10% 100%,6% 95%,0 95%);box-shadow:0 0 10px #3c8cff,0 0 28px #176bff88,inset 0 0 26px #54aaff33;backdrop-filter:blur(12px)}
+.system-nav:before{content:"";position:absolute;inset:7px;border:1px solid #78baff88;clip-path:polygon(0 8%,4% 8%,4% 2%,34% 2%,39% 0,77% 0,82% 5%,100% 5%,100% 92%,95% 92%,92% 100%,10% 100%,6% 95%,0 95%);pointer-events:none}
+.system-nav:after{content:"";position:absolute;left:0;top:0;width:34%;height:12px;background:linear-gradient(90deg,#24a7ff,#78caff,transparent);filter:drop-shadow(0 0 8px #4ab7ff)}
+.sys-orb-wrap{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
+.sys-orb{position:relative;width:clamp(92px,27vw,135px);aspect-ratio:1;border:2px solid #73c4ff;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#79caff 0 10%,#1677dc 24%,#082b68 57%,#061b45 70%);box-shadow:0 0 13px #5ab5ff,0 0 28px #147cff,inset 0 0 22px #b7e6ff99}
+.sys-orb:before,.sys-orb:after{content:"";position:absolute;inset:-12px;border:2px solid #70c7ff9c;border-radius:50%;transform:rotateX(64deg) rotate(25deg);box-shadow:0 0 10px #43a8ff}
+.sys-orb:after{inset:-19px;border-color:#2e8eff88;transform:rotateX(64deg) rotate(-35deg)}
+.sys-orb-core{font-size:clamp(35px,10vw,54px);color:#e7f7ff;text-shadow:0 0 15px #fff,0 0 28px #40aaff}
+.sys-orb i,.sys-orb b{position:absolute;width:8px;height:8px;border-radius:50%;background:#bceaff;box-shadow:0 0 12px 4px #39aaff}
+.sys-orb i{top:2px;left:17%}.sys-orb b{bottom:8px;right:8%}
+.sys-orb-caption{margin-top:14px;text-align:center;letter-spacing:2px;font-size:9px;color:#a8d8ff;text-shadow:0 0 8px #248dff}
+.sys-orb-caption strong{color:#e2f5ff;font-size:9px}
+.sys-menu{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0;padding:3px 0}
+.sys-heading{display:flex;align-items:center;justify-content:space-between;color:#b9e3ff;font-weight:900;font-size:9px;letter-spacing:1px;margin:0 1px 4px;text-shadow:0 0 8px #48aaff}
+.sys-close{width:26px;height:26px;flex:0 0 26px;border:1px solid #7dc8ff;border-radius:50%;background:radial-gradient(circle,#3e9eff,#07336f);color:white;font-size:21px;line-height:18px;box-shadow:0 0 10px #4daaff;cursor:pointer}
+.system-nav .navbtn{position:relative;width:100%;min-height:29px;display:grid;grid-template-columns:24px minmax(0,1fr) auto 10px;align-items:center;gap:5px;padding:3px 7px;text-align:left;border:1px solid #3999f0;background:linear-gradient(90deg,#1685d6dd,#07509cdd 75%);color:#e5f6ff;border-radius:2px;box-shadow:inset 0 0 8px #a4dcff33,0 0 7px #238bff55}
+.system-nav .navbtn span{font-size:17px;line-height:1;text-align:center;color:#d8f4ff;text-shadow:0 0 8px #a5e2ff}
+.system-nav .navbtn b{font-size:9px;letter-spacing:.35px;white-space:nowrap}
+.system-nav .navbtn small{font-size:8px;color:#b8ddff;white-space:nowrap}
+.system-nav .navbtn em{font-style:normal;font-size:16px;color:#d7f1ff}
+.system-nav .navbtn.selected{background:linear-gradient(90deg,#42baff,#126dc1 75%);border-color:#b1e5ff;color:white;box-shadow:0 0 12px #42aaff,inset 0 0 12px #d5f2ff55}
+.system-nav .navbtn:active{transform:scale(.98)}
+.system-reopen{display:none;position:fixed;z-index:21;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));border:1px solid #77bdff;background:linear-gradient(#176fc3,#082d68);color:#e8f6ff;padding:10px 14px;box-shadow:0 0 16px #318cff;border-radius:3px;font-weight:800}
+.system-nav.collapsed{display:none}.system-reopen.visible{display:block}
+.sys-circuit{position:absolute;z-index:0;height:2px;background:#64baff;box-shadow:0 0 8px #3b9cff;opacity:.65}
+.circuit-a{width:24%;left:3%;top:18px}.circuit-b{width:19%;right:4%;bottom:13px}
+@media(max-width:390px){.system-nav{grid-template-columns:34% 66%;padding-left:10px;padding-right:9px;min-height:214px}.sys-orb{width:84px}.sys-orb-caption{font-size:8px}.system-nav .navbtn{grid-template-columns:19px minmax(0,1fr) auto 7px;gap:3px;padding:3px 4px}.system-nav .navbtn b{font-size:8px}.system-nav .navbtn small{font-size:7px}.sys-heading{font-size:8px}}
+@media(min-width:600px){.system-nav{bottom:18px}.game{padding-bottom:310px}}
+
+
+/* Cultivation / technique library */
+.cult-section-title{margin:20px 3px 8px;color:#9fcaff;font-size:12px;font-weight:900;letter-spacing:1.5px;text-shadow:0 0 9px #438cff}
+.technique-card{margin:9px 0 12px;padding:13px 14px}
+.tech-top{display:flex;align-items:center;gap:10px}
+.tech-symbol{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border:1px solid #78b7ff;background:radial-gradient(circle,#2869b9,#071c43);border-radius:10px;font-size:25px;color:#eaf5ff;box-shadow:0 0 13px #367fff88,inset 0 0 12px #8bcaff44}
+.tech-info{flex:1;min-width:0}
+.tech-info h3{margin:0 0 2px;font-size:15px;color:#d9eaff}
+.tech-info p{margin:0 0 4px;font-size:10px;color:#a9c8ee}
+.tech-status{font-size:9px;font-weight:900;letter-spacing:.7px;color:#8ce5ff;text-shadow:0 0 7px #278bff}
+.tech-level{color:#dceaff;font-size:13px;border:1px solid #579bff;background:#103b78;padding:5px 7px;white-space:nowrap}
+.tech-desc{font-size:12px;color:#c1d9f7;margin:12px 0 7px}
+.tech-effect{font-size:11px;color:#8fc8ff;margin-bottom:10px}
+.upgrade-tech{width:100%;padding:9px 12px}
+.upgrade-tech:disabled{opacity:.45;filter:grayscale(.5)}
+.locked-tech{opacity:.72}
+.locked-label{color:#f0ca8d}
+.cult-hint{font-size:11px;color:#8fb4dd;text-align:center;margin:15px 4px 5px}
+.cultivation-summary .orb{border-color:#8dbbff;box-shadow:0 0 18px #387fff,inset 0 0 20px #286fff66}
+
+
+.grade-panel h3{margin:3px 0 7px;color:#d8efff}
+.grade-list{display:flex;flex-direction:column;gap:7px;margin-top:13px}
+.grade-row{display:grid;grid-template-columns:35px 1fr auto;align-items:center;gap:9px;padding:8px 9px;border:1px solid #286db2;background:linear-gradient(100deg,#092b5b,#0b3972cc);box-shadow:inset 0 0 10px #318bff22}
+.grade-row.unlocked{border-color:#66c7ff;background:linear-gradient(100deg,#0b4a86,#1265a7);box-shadow:0 0 9px #248cff66,inset 0 0 12px #75caff22}
+.grade-seal{width:30px;height:30px;border:1px solid #4c9de8;border-radius:50%;display:grid;place-items:center;color:#bce7ff;font-size:17px;background:radial-gradient(circle,#1b70b4,#061d48);text-shadow:0 0 9px #75caff}
+.grade-row.unlocked .grade-seal{border-color:#b4e8ff;color:#fff;box-shadow:0 0 10px #49baff}
+.grade-row b{display:block;color:#e0f2ff;font-size:12px}
+.grade-row small{display:block;color:#91bce7;font-size:10px;margin-top:2px}
+.grade-state{font-size:9px;letter-spacing:.4px;color:#799fc7;white-space:nowrap}
+.grade-row.unlocked .grade-state{color:#b9efff;text-shadow:0 0 7px #4dbaff}
+.grade-progress{height:6px;margin-top:14px;background:#061a3a;border:1px solid #3277b9;overflow:hidden}
+.grade-progress div{height:100%;width:16.66%;background:linear-gradient(90deg,#0878df,#80d9ff);box-shadow:0 0 10px #38aaff;transition:width .25s}
+.grade-note{font-size:10px;color:#9ccaff;line-height:1.5;margin:9px 1px 2px}
+
+</style></head><body><main class="game">
+<header class="top"><div class="brand">☯ 逆天修仙</div><div class="realm" id="realm">Hậu Thiên · Tầng 1</div></header>
+<div id="homePage" class="page active"><section class="scene">
+ <div class="scene-head"><div class="tag">BÍ CẢNH · U MINH SƠN</div><div class="tag" id="stage">ẢI 01</div></div>
+ <div class="enemy-card"><div class="enemy-name" id="enemyName">Sơn Lang</div><div class="enemy-sub" id="enemyInfo">Yêu thú · Cấp 1</div><div class="bar"><div class="fill red" id="enemyBar" style="width:100%"></div></div><div class="small" id="enemyHp">65 / 65 HP</div></div>
+ <div class="player-card"><div class="player-title"><span>Kiếm tu vô danh</span><span class="small" id="level">Lv.1</span></div><div class="statline"><span>❤️ Sinh lực</span><b id="hp">100/100</b></div><div class="bar"><div class="fill red" id="hpBar" style="width:100%"></div></div><div class="statline"><span>💧 Linh lực</span><b id="mp">40/40</b></div><div class="bar"><div class="fill blue" id="mpBar" style="width:100%"></div></div><div class="statline"><span>✦ Kinh nghiệm</span><b id="xp">0/40</b></div><div class="bar"><div class="fill goldfill" id="xpBar" style="width:0%"></div></div></div>
+</section>
+<div class="battle-title"><strong>Giao chiến</strong><span class="turn" id="turn">Đến lượt đạo hữu</span></div>
+<section class="actions">
+<button class="action" id="attack"><span class="ico">⚔️</span><span><b>Kiếm quyết</b><small>Đánh thường · Không tốn MP</small></span></button>
+<button class="action" id="fire"><span class="ico">🔥</span><span><b>Hỏa cầu thuật</b><small>10 MP · Sát thương cao</small></span></button>
+<button class="action" id="guard"><span class="ico">🛡️</span><span><b>Hộ thể linh thuẫn</b><small>Giảm 55% sát thương</small></span></button>
+<button class="action" id="heal"><span class="ico">🌿</span><span><b>Dẫn khí hồi nguyên</b><small>12 MP · Hồi 32 HP</small></span></button>
+</section>
+<section class="logbox"><div class="loghead">📜 Nhật ký chiến đấu</div><div class="log" id="log" aria-live="polite"><p class="loot">Sương mù tan ra. Sơn Lang gầm lên trước mặt ngươi.</p><p>Chọn một hành động để khai chiến.</p></div></section>
+<div class="footer"><button id="potion">✧ Hồi linh đan ×1</button><button id="next" disabled>Tiếp tục hành trình →</button><button id="restart">↻ Chơi lại</button></div>
+</div>
+<section id="cultivationPage" class="page subpage">
+ <div class="holo-title">TÀNG KINH CÁC · 功法</div>
+ <div class="holo-card cultivation-summary">
+  <div class="orb">☯</div>
+  <h2>Đường tu hành của đạo hữu</h2>
+  <p class="muted-cyan">Lĩnh ngộ công pháp để tăng thuộc tính, cường hóa pháp thuật và mở ra thần thông mới.</p>
+  <div class="skillrow"><span>Tu vi hiện tại</span><b id="cultRealm">Hậu Thiên · Tầng 1</b></div>
+  <div class="skillrow"><span>Linh thạch khả dụng</span><b class="cyan" id="cultStones">0</b></div>
+ </div>
+ <div class="cult-section-title">✦ CÔNG PHÁP ĐANG TU LUYỆN</div>
+ <div class="holo-card technique-card">
+  <div class="tech-top"><div class="tech-symbol">⚔</div><div class="tech-info"><h3>Thanh Vân Kiếm Quyết</h3><p>Hoàng giai · Kiếm tu · Tâm pháp chủ tu</p><span class="tech-status">ĐÃ LĨNH NGỘ</span></div><b class="tech-level" id="swordLevel">Lv.1</b></div>
+  <p class="tech-desc">Dẫn thanh phong nhập kiếm, ngưng tụ kiếm khí tăng cường công kích cơ bản.</p>
+  <div class="tech-effect">Hiệu quả: +2 Công kích mỗi cấp cường hóa.</div>
+  <button class="holo-btn upgrade-tech" id="upgradeSword">Cường hóa · 10 linh thạch</button>
+ </div>
+ <div class="cult-section-title">✦ PHÁP THUẬT ĐÃ LĨNH NGỘ</div>
+ <div class="holo-card technique-card">
+  <div class="tech-top"><div class="tech-symbol">🔥</div><div class="tech-info"><h3>Hỏa Cầu Thuật</h3><p>Hoàng giai · Hỏa hệ · Công kích</p><span class="tech-status">ĐÃ LĨNH NGỘ</span></div><b class="tech-level" id="fireLevel">Lv.1</b></div>
+  <p class="tech-desc">Ngưng tụ linh lực thành hỏa cầu, thiêu đốt kẻ địch từ xa.</p>
+  <div class="tech-effect">Hiệu quả: +3 sát thương kỹ năng mỗi cấp.</div>
+  <button class="holo-btn upgrade-tech" id="upgradeFire">Cường hóa · 10 linh thạch</button>
+ </div>
+ <div class="holo-card technique-card">
+  <div class="tech-top"><div class="tech-symbol">🛡</div><div class="tech-info"><h3>Hộ Thể Linh Thuẫn</h3><p>Hoàng giai · Phòng ngự · Hộ thể</p><span class="tech-status">ĐÃ LĨNH NGỘ</span></div><b class="tech-level" id="shieldLevel">Lv.1</b></div>
+  <p class="tech-desc">Dựng linh khí thành thuẫn, hóa giải sát thương từ đòn đánh của địch.</p>
+  <div class="tech-effect">Hiệu quả: tăng 5% hiệu quả giảm sát thương mỗi cấp.</div>
+  <button class="holo-btn upgrade-tech" id="upgradeShield">Cường hóa · 10 linh thạch</button>
+ </div>
+ <div class="holo-card technique-card">
+  <div class="tech-top"><div class="tech-symbol">🌿</div><div class="tech-info"><h3>Dẫn Khí Hồi Nguyên</h3><p>Hoàng giai · Mộc hệ · Hồi phục</p><span class="tech-status">ĐÃ LĨNH NGỘ</span></div><b class="tech-level" id="healLevel">Lv.1</b></div>
+  <p class="tech-desc">Điều hòa khí huyết, dẫn linh khí chữa trị thương thế.</p>
+  <div class="tech-effect">Hiệu quả: +4 HP hồi phục mỗi cấp.</div>
+  <button class="holo-btn upgrade-tech" id="upgradeHeal">Cường hóa · 10 linh thạch</button>
+ </div>
+ <div class="cult-section-title">✦ CÔNG PHÁP CHƯA MỞ KHÓA</div>
+ <div class="holo-card technique-card locked-tech">
+  <div class="tech-top"><div class="tech-symbol">✧</div><div class="tech-info"><h3>Ngự Kiếm Thuật</h3><p>Huyền giai · Thân pháp · Kiếm đạo</p><span class="tech-status locked-label">CHƯA ĐỦ TU VI</span></div><b class="tech-level">???</b></div>
+  <p class="tech-desc">Ngự kiếm phi hành, thân hợp kiếm quang. Yêu cầu Tiên Thiên tầng 1.</p>
+  <button class="holo-btn" disabled>Chưa mở khóa</button>
+ </div>
+
+ <div class="cult-section-title">✦ PHẨM GIAI TRUYỀN THỪA</div>
+ <div class="holo-card grade-panel">
+  <h3>Thang bậc công pháp</h3>
+  <p class="muted-cyan">Cảnh giới càng cao, đạo hữu càng có thể lĩnh ngộ truyền thừa mạnh hơn.</p>
+  <div class="grade-list" id="gradeList">
+   <div class="grade-row" data-grade="0"><span class="grade-seal">黄</span><div><b>Hoàng giai</b><small>Hậu Thiên tầng 1</small></div><strong class="grade-state">ĐÃ MỞ</strong></div>
+   <div class="grade-row" data-grade="1"><span class="grade-seal">玄</span><div><b>Huyền giai</b><small>Hậu Thiên tầng 5</small></div><strong class="grade-state">CHƯA MỞ</strong></div>
+   <div class="grade-row" data-grade="2"><span class="grade-seal">地</span><div><b>Địa giai</b><small>Hậu Thiên tầng 9</small></div><strong class="grade-state">CHƯA MỞ</strong></div>
+   <div class="grade-row" data-grade="3"><span class="grade-seal">天</span><div><b>Thiên giai</b><small>Tiên Thiên tầng 3</small></div><strong class="grade-state">CHƯA MỞ</strong></div>
+   <div class="grade-row" data-grade="4"><span class="grade-seal">聖</span><div><b>Thánh giai</b><small>Tiên Thiên tầng 6</small></div><strong class="grade-state">CHƯA MỞ</strong></div>
+   <div class="grade-row" data-grade="5"><span class="grade-seal">仙</span><div><b>Tiên giai</b><small>Tiên Thiên tầng 9</small></div><strong class="grade-state">CHƯA MỞ</strong></div>
+  </div>
+  <div class="grade-progress"><div id="gradeProgress"></div></div>
+  <p class="grade-note" id="gradeNote">Phẩm giai hiện tại: Hoàng giai. Hãy tiếp tục tu luyện để mở khóa truyền thừa cao hơn.</p>
+ </div>
+
+ <p class="cult-hint">Cường hóa công pháp tiêu hao linh thạch. Mỗi công pháp tối đa Lv.5; phẩm giai mở theo tu vi.</p>
+</section>
+<section id="sectPage" class="page subpage"><div class="holo-title">TÔNG MÔN · 宗门</div><div class="sect-hero"><div class="sect-mark">青</div><h2>Thanh Vân Tông</h2><p>Chính đạo · Nhị phẩm tông môn</p></div><div class="holo-card"><div class="skillrow"><span>Cống hiến</span><b id="contribution">0</b></div><div class="skillrow"><span>Địa vị</span><b>Ngoại môn đệ tử</b></div><p class="muted-cyan">Tông môn hiện đang mở khu tu luyện và nhiệm vụ nhập môn.</p><button class="holo-btn" id="sectTask">Nhận nhiệm vụ tuần sơn</button></div></section>
+<section id="bagPage" class="page subpage"><div class="holo-title">HÀNH TRANG · 乾坤袋</div><div class="resource-grid"><div class="resource"><span>✧</span><b id="bagStones">0</b><small>Linh thạch</small></div><div class="resource"><span>⚗</span><b id="bagPills">1</b><small>Hồi linh đan</small></div><div class="resource"><span>⚔</span><b>1</b><small>Thanh kiếm gỗ</small></div><div class="resource"><span>📜</span><b>1</b><small>Kiếm quyết</small></div></div><div class="holo-card"><h3>Vật phẩm</h3><div class="skillrow"><span>✧ Hồi linh đan</span><button class="holo-btn smallbtn" id="bagUsePill">Sử dụng</button></div><div class="skillrow"><span>⚔ Kiếm gỗ tân thủ</span><b>Đang trang bị</b></div></div></section>
+<section id="charPage" class="page subpage"><div class="holo-title">NHÂN VẬT · 修士</div><div class="character-panel"><div class="character-orb">✦</div><h2>Kiếm tu vô danh</h2><div class="cyan" id="charRealm">Hậu Thiên · Tầng 1</div></div><div class="holo-card"><div class="skillrow"><span>Sinh lực tối đa</span><b id="charHp">100</b></div><div class="skillrow"><span>Linh lực tối đa</span><b id="charMp">40</b></div><div class="skillrow"><span>Công kích</span><b id="charAtk">12</b></div><div class="skillrow"><span>Phòng ngự</span><b id="charDef">4</b></div><div class="skillrow"><span>Kinh nghiệm</span><b id="charXp">0 / 40</b></div><div class="skillrow"><span>Linh thạch</span><b id="charStone">0</b></div></div></section>
+<aside class="system-nav" id="systemNav" aria-label="Hệ thống điều hướng">
+ <div class="sys-orb-wrap"><div class="sys-orb"><div class="sys-orb-core">☯</div><i></i><b></b></div><div class="sys-orb-caption">ĐẠO TÂM<br><strong>ĐANG KẾT NỐI</strong></div></div>
+ <div class="sys-menu">
+  <div class="sys-heading"><span>✦ HỆ THỐNG ĐIỀU HƯỚNG</span><button class="sys-close" id="closeSystem" aria-label="Thu gọn">×</button></div>
+  <button class="navbtn selected" data-page="homePage"><span>⌂</span><b>TRANG CHỦ</b><small>Thế giới · Nhiệm vụ</small><em>›</em></button>
+  <button class="navbtn" data-page="cultivationPage"><span>◉</span><b>CÔNG PHÁP</b><small>Bí thuật · Tu luyện</small><em>›</em></button>
+  <button class="navbtn" data-page="sectPage"><span>⌘</span><b>TÔNG MÔN</b><small>Sư môn · Cống hiến</small><em>›</em></button>
+  <button class="navbtn" data-page="bagPage"><span>▣</span><b>HÀNH TRANG</b><small>Pháp bảo · Đan dược</small><em>›</em></button>
+  <button class="navbtn" data-page="charPage"><span>♙</span><b>NHÂN VẬT</b><small>Tu vi · Thuộc tính</small><em>›</em></button>
+ </div>
+ <div class="sys-circuit circuit-a"></div><div class="sys-circuit circuit-b"></div>
+</aside>
+<button class="system-reopen" id="openSystem">☯ HỆ THỐNG</button>
+<div class="overlay" id="overlay"><div class="modal"><h2 id="resultTitle">Chiến thắng</h2><p id="resultText">Yêu thú đã bị đánh bại.</p><button id="resultBtn">Tiếp tục</button></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let p={hp:100,maxHp:100,mp:40,maxMp:40,atk:12,def:4,xp:0,need:40,level:1,stones:0,potions:1,realm:0};
+const foes=[{name:"Sơn Lang",type:"Yêu thú · Cấp 1",hp:65,atk:9,def:2,xp:18,stone:5},{name:"Hắc Xà",type:"Yêu thú · Cấp 2",hp:85,atk:12,def:3,xp:24,stone:8},{name:"Thụ Yêu",type:"Yêu linh · Cấp 3",hp:115,atk:14,def:5,xp:32,stone:12},{name:"Huyết Ma",type:"Ma vật · Cấp 5",hp:155,atk:18,def:7,xp:48,stone:20}];
+let stage=0,e,done=false,guarding=false;
+function write(t,c=""){let n=document.createElement("p");n.className=c;n.textContent=t;$("log").append(n);$("log").scrollTop=$("log").scrollHeight}
+function render(){let set=(id,v)=>$(id).textContent=v;set("hp",`${p.hp}/${p.maxHp}`);set("mp",`${p.mp}/${p.maxMp}`);set("xp",`${p.xp}/${p.need}`);set("level","Lv."+p.level);set("realm",["Hậu Thiên","Tiên Thiên"][Math.min(1,p.realm)]+" · Tầng "+p.level);$("hpBar").style.width=p.hp/p.maxHp*100+"%";$("mpBar").style.width=p.mp/p.maxMp*100+"%";$("xpBar").style.width=p.xp/p.need*100+"%";set("enemyName",e.name);set("enemyInfo",e.type);set("enemyHp",`${e.hp}/${e.maxHp} HP`);$("enemyBar").style.width=e.hp/e.maxHp*100+"%";set("stage","ẢI "+String(stage+1).padStart(2,"0"));set("turn",done?"Trận đấu kết thúc":"Đến lượt đạo hữu");["attack","fire","guard","heal"].forEach(x=>$(x).disabled=done);$("next").disabled=!done;$("potion").textContent="✧ Hồi linh đan ×"+p.potions}
+function enemySetup(){let f=foes[Math.min(stage,foes.length-1)],s=1+Math.max(0,stage-3)*.2;e={...f,maxHp:Math.round(f.hp*s),hp:Math.round(f.hp*s),atk:Math.round(f.atk*s)};done=false;guarding=false;render();write(e.name+" xuất hiện!","bad")}
+function reward(){if(e.hp>0)return false;done=true;p.stones+=e.stone;p.xp+=e.xp;write("Đánh bại "+e.name+"! Nhận "+e.xp+" kinh nghiệm, "+e.stone+" linh thạch.","loot");while(p.xp>=p.need){if(p.realm===1&&p.level===9){p.xp=p.need;write("Ngươi đã đạt Tiên Thiên tầng 9. Cần mở ra cảnh giới mới trong bản cập nhật sau.","loot");break}p.xp-=p.need;if(p.level<9){p.level++;p.need=Math.ceil(p.need*1.35);p.maxHp+=18;p.maxMp+=8;p.atk+=3;p.def++;p.hp=p.maxHp;p.mp=p.maxMp;write("Tu vi tiến thêm một tầng: "+(["Hậu Thiên","Tiên Thiên"][p.realm])+" tầng "+p.level+".","loot")}else{p.realm=1;p.level=1;p.need=Math.ceil(p.need*1.5);p.maxHp+=45;p.maxMp+=25;p.atk+=8;p.def+=4;p.hp=p.maxHp;p.mp=p.maxMp;write("ĐẠI CẢNH GIỚI ĐỘT PHÁ! Ngươi đã bước vào Tiên Thiên tầng 1!","loot")}}render();return true}
+function enemyAct(){if(done)return;let d=Math.max(1,e.atk-p.def);if(guarding)d=Math.max(1,Math.floor(d*Math.max(.15,.45-(techniqueLevels.shield-1)*.05)));guarding=false;p.hp=Math.max(0,p.hp-d);write(e.name+" phản kích, gây "+d+" sát thương.","bad");if(p.hp<=0){done=true;write("Ngươi đã trọng thương. Hãy chơi lại để tái nhập tiên đồ.","bad");$("resultTitle").textContent="Đạo tâm bị phá";$("resultText").textContent="Ngươi đã bại trận. Hãy hồi phục và thử lại!";$("resultBtn").textContent="Tái nhập tiên đồ";$("overlay").style.display="flex"}render()}
+function action(k){if(done)return;let d,h;if(k==="attack"){d=Math.max(1,p.atk+Math.floor(Math.random()*7)-e.def);e.hp=Math.max(0,e.hp-d);write("Kiếm khí tung hoành, gây "+d+" sát thương.","good")}
+if(k==="fire"){if(p.mp<10){write("Linh lực không đủ!","bad");return}p.mp-=10;d=Math.max(1,p.atk*2+Math.floor(Math.random()*9)-e.def+(techniqueLevels.fire-1)*3);e.hp=Math.max(0,e.hp-d);write("Hỏa cầu bùng nổ, gây "+d+" sát thương!","good")}
+if(k==="guard"){guarding=true;write("Linh thuẫn dựng lên, sẵn sàng đỡ đòn.","good")}
+if(k==="heal"){if(p.mp<12){write("Linh lực không đủ!","bad");return}if(p.hp===p.maxHp){write("Sinh lực đang đầy.");return}p.mp-=12;h=Math.min(32+(techniqueLevels.heal-1)*4,p.maxHp-p.hp);p.hp+=h;write("Dẫn khí hồi nguyên, khôi phục "+h+" HP.","good")}
+render();if(reward())return;enemyAct()}
+$("attack").onclick=()=>action("attack");$("fire").onclick=()=>action("fire");$("guard").onclick=()=>action("guard");$("heal").onclick=()=>action("heal");
+$("potion").onclick=()=>{if(!p.potions){write("Đã hết hồi linh đan.","bad");return}if(p.hp===p.maxHp&&p.mp===p.maxMp){write("Khí huyết và linh lực đang đầy.");return}p.potions--;p.hp=Math.min(p.maxHp,p.hp+55);p.mp=Math.min(p.maxMp,p.mp+20);write("Dùng hồi linh đan: hồi phục khí huyết và linh lực.","good");render()};
+$("next").onclick=()=>{stage++;enemySetup()};function reset(){techniqueLevels.sword=1;techniqueLevels.fire=1;techniqueLevels.shield=1;techniqueLevels.heal=1;p={hp:100,maxHp:100,mp:40,maxMp:40,atk:12,def:4,xp:0,need:40,level:1,stones:0,potions:1,realm:0};stage=0;$("log").innerHTML="";$("overlay").style.display="none";write("Đạo hữu tái nhập tiên đồ. Hành trình mới bắt đầu!","loot");enemySetup()}
+$("restart").onclick=reset;$("resultBtn").onclick=reset;
+// Navigation and secondary panels
+function showPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('selected',b.dataset.page===id));syncPanels()}
+document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+function syncPanels(){if(!p)return;refreshTechniques();let realm=(p.realm===0?'Hậu Thiên':'Tiên Thiên')+' · Tầng '+p.level;[['charRealm',realm],['charHp',p.maxHp],['charMp',p.maxMp],['charAtk',p.atk],['charDef',p.def],['charXp',p.xp+' / '+p.need],['charStone',p.stones],['bagStones',p.stones],['bagPills',p.potions]].forEach(([id,v])=>{if($(id))$(id).textContent=v})}
+const originalRender=render;render=function(){originalRender();syncPanels()};
+$('equipSkill').onclick=()=>write('Thanh Vân Kiếm Quyết đang vận chuyển chu thiên.','loot');
+$('sectTask').onclick=()=>{p.stones+=3;write('Hoàn thành tuần sơn sơ bộ: nhận 3 linh thạch.','loot');render();alert('Nhiệm vụ hoàn thành: +3 linh thạch')};
+$('bagUsePill').onclick=()=>$('potion').click();
+
+// Technique progression: passive bonuses and skill improvements.
+const techniqueLevels={sword:1,fire:1,shield:1,heal:1};
+function techniqueCost(key){return techniqueLevels[key]*10}
+
+const gradeRanks=[
+ {name:"Hoàng giai",realm:0,level:1},
+ {name:"Huyền giai",realm:0,level:5},
+ {name:"Địa giai",realm:0,level:9},
+ {name:"Thiên giai",realm:1,level:3},
+ {name:"Thánh giai",realm:1,level:6},
+ {name:"Tiên giai",realm:1,level:9}
+];
+function currentGradeIndex(){
+ let idx=0;
+ gradeRanks.forEach((g,i)=>{if(p.realm>g.realm||(p.realm===g.realm&&p.level>=g.level))idx=i});
+ return idx;
+}
+function refreshGrades(){
+ const idx=currentGradeIndex();
+ document.querySelectorAll(".grade-row").forEach((row,i)=>{
+  const unlocked=i<=idx;
+  row.classList.toggle("unlocked",unlocked);
+  const state=row.querySelector(".grade-state");
+  if(state)state.textContent=unlocked?(i===idx?"ĐANG ĐẠT ĐẾN":"ĐÃ MỞ KHÓA"):"CHƯA MỞ";
+ });
+ if($("gradeProgress"))$("gradeProgress").style.width=((idx+1)/gradeRanks.length*100)+"%";
+ if($("gradeNote"))$("gradeNote").textContent="Phẩm giai hiện tại: "+gradeRanks[idx].name+". "+(idx<gradeRanks.length-1?"Cần đạt "+(gradeRanks[idx+1].realm===0?"Hậu Thiên":"Tiên Thiên")+" tầng "+gradeRanks[idx+1].level+" để mở phẩm giai tiếp theo.":"Đạo hữu đã chạm tới đỉnh cao truyền thừa của bản thử nghiệm!");
+}
+
+function refreshTechniques(){
+ refreshGrades();
+ const map={sword:"Sword",fire:"Fire",shield:"Shield",heal:"Heal"};
+ Object.entries(map).forEach(([key,label])=>{
+  const lv=techniqueLevels[key],cost=techniqueCost(key),levelEl=$(`${key}Level`),btn=$(`upgrade${label}`);
+  if(levelEl)levelEl.textContent="Lv."+lv;
+  if(btn){btn.textContent=lv>=5?"ĐÃ ĐẠT CẤP TỐI ĐA":`Cường hóa · ${cost} linh thạch`;btn.disabled=lv>=5||p.stones<cost;}
+ });
+ if($("cultRealm"))$("cultRealm").textContent=(p.realm===0?"Hậu Thiên":"Tiên Thiên")+" · Tầng "+p.level;
+ if($("cultStones"))$("cultStones").textContent=p.stones;
+}
+function upgradeTechnique(key,label){
+ const lv=techniqueLevels[key],cost=lv*10;
+ if(lv>=5){write("Công pháp này đã đạt cấp tối đa.","bad");return}
+ if(p.stones<cost){write("Linh thạch không đủ để cường hóa "+label+". Cần "+cost+" linh thạch.","bad");alert("Chưa đủ linh thạch! Cần "+cost+" linh thạch.");return}
+ p.stones-=cost;techniqueLevels[key]++;
+ if(key==="sword")p.atk+=2;
+ if(key==="shield")p.def+=1;
+ write("Cường hóa "+label+" thành công! Đạt Lv."+techniqueLevels[key]+".","loot");
+ render();refreshTechniques();
+}
+$("upgradeSword").onclick=()=>upgradeTechnique("sword","Thanh Vân Kiếm Quyết");
+$("upgradeFire").onclick=()=>upgradeTechnique("fire","Hỏa Cầu Thuật");
+$("upgradeShield").onclick=()=>upgradeTechnique("shield","Hộ Thể Linh Thuẫn");
+$("upgradeHeal").onclick=()=>upgradeTechnique("heal","Dẫn Khí Hồi Nguyên");
+
+refreshTechniques();
+enemySetup();
+
+$('closeSystem').onclick=()=>{$('systemNav').classList.add('collapsed');$('openSystem').classList.add('visible')};
+$('openSystem').onclick=()=>{$('systemNav').classList.remove('collapsed');$('openSystem').classList.remove('visible')};
+
+</script></body></html>
